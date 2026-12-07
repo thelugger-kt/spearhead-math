@@ -30,6 +30,12 @@ test("Hjulda's sixes bypass wounds and saves", () => {
   close(damage({ unit: "hjulda", attack: "melee" }, 6), 16 / 3);
   close(damage({ unit: "hjulda", attack: "melee" }, 7), 6);
 });
+test("Ragnisson's Cobalt Ale adds two Hjulda attacks without changing her hit bonus", () => {
+  const result = SpearheadCalculator.calculate({ unit: "hjulda", attack: "melee", cobaltAle: true });
+  if (result.weapons[0].attacks !== 8 || result.weapons[0].hitBonus !== 0) throw new Error("Cobalt Ale changed the wrong weapon stat");
+  close(damage({ unit: "hjulda", attack: "melee", cobaltAle: true }, 7), 8);
+  close(damage({ unit: "clanshields", attack: "melee", cobaltAle: true }, 7), damage({ unit: "clanshields", attack: "melee" }, 7));
+});
 test("Rerolling ones also rerolls into Hjulda's direct damage", () => {
   close(damage({ unit: "hjulda", attack: "melee", grudged: true }, 2), 28 / 9);
   close(damage({ unit: "hjulda", attack: "melee", grudged: true }, 7), 7);
@@ -42,8 +48,8 @@ test("Gholems use three damage and model counts", () => {
   close(damage({ unit: "gholems", attack: "melee", models: 1 }, 2), 5 / 8);
   close(damage({ unit: "gholems", attack: "melee", models: 3 }, 7), 45 / 4);
 });
-test("Cannon shooting uses average D3+2 and ignores melee conditions", () => {
-  const options = { unit: "cannon", attack: "shooting", rune: true };
+test("Cannon shooting uses average D3+2", () => {
+  const options = { unit: "cannon", attack: "shooting" };
   const results = SpearheadCalculator.calculate(options).results;
   const expected = [5 / 6, 5 / 3, 5 / 2, 10 / 3, 25 / 6, 5];
   if (results.length !== expected.length) throw new Error("Expected six save rows");
@@ -55,6 +61,21 @@ test("Cannon shooting uses average D3+2 and ignores melee conditions", () => {
 test("Cannon melee rune improves hits without changing natural ones", () => {
   close(damage({ unit: "cannon", attack: "melee" }, 2), 1 / 8);
   close(damage({ unit: "cannon", attack: "melee", rune: true }, 2), 1 / 6);
+});
+test("Rune of Burning improves melee and shooting hits across Drakkblud units", () => {
+  for (const [unit, attack] of [
+    ["hjulda", "melee"],
+    ["clanshields", "melee"],
+    ["gholems", "melee"],
+    ["cannon", "melee"],
+    ["cannon", "shooting"]
+  ]) {
+    const base = SpearheadCalculator.calculate({ unit, attack });
+    const runed = SpearheadCalculator.calculate({ unit, attack, rune: true });
+    if (runed.weapons.some(weapon => weapon.hitBonus !== 1)) throw new Error(`Rune missing from ${unit} ${attack}`);
+    if (runed.results[5].damage <= base.results[5].damage) throw new Error(`Rune did not improve ${unit} ${attack}`);
+  }
+  close(damage({ unit: "vampireLord", attack: "melee", rune: true }, 7), damage({ unit: "vampireLord", attack: "melee" }, 7));
 });
 test("Vampire Lord and Deathrattle use their profiles", () => {
   close(damage({ unit: "vampireLord", attack: "melee" }, 2), 20 / 27);

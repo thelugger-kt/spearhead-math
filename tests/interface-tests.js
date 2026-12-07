@@ -27,7 +27,7 @@ document.getElementById("app").addEventListener("load", event => {
     assert(!get("unit-conditions").hidden && get("models-control").nextElementSibling === get("unit-conditions"), "Unit conditions should follow model controls");
     assert(get("unit-conditions").contains(get("grudged-row")), "Grudge should be in unit conditions");
     assert(!get("grudged-row").hidden && !get("browbeater-row") && !get("ignore-rend-row"), "Wrong Hjulda conditions");
-    assert(!get("infantry-row") && get("rune-row").hidden, "Irrelevant conditions are visible");
+    assert(!get("infantry-row") && !get("rune-row").hidden && !get("cobalt-ale-row").hidden, "Hjulda conditions are missing");
     assert(!get("special-rule"), "Special rule explanation should be removed");
     const headings = [...doc.querySelectorAll(".weapon-table th")].map(cell => cell.textContent);
     const values = [...doc.querySelectorAll(".weapon-table td")].map(cell => cell.textContent);
@@ -70,6 +70,18 @@ document.getElementById("app").addEventListener("load", event => {
     assert(rows[0].querySelector(".damage-low").getAttribute("aria-label").startsWith("Lowest 20%") && rows[0].querySelector(".damage-high").getAttribute("aria-label").startsWith("Highest 20%"), "Tail values should be accessible");
     assert(!doc.querySelector(".bar, .result-note, footer"), "Removed outcome text or bars are still present");
     assert(!get("results-list").querySelector("small") && !doc.querySelector(".results-intro, .results-labels, .result-badge"), "Extra outcome text should be removed");
+  });
+  test("Ragnisson's Cobalt Ale adds two attacks for Hjulda only", () => {
+    assert(get("cobalt-ale-row").querySelector("strong").textContent === "Ragnisson's Cobalt Ale" && get("cobalt-ale-row").querySelector("small").textContent === "+2 Attacks", "Wrong Cobalt Ale wording");
+    get("cobalt-ale").click();
+    assert(get("weapon-attacks").textContent === "8" && get("weapon-hit").textContent === "3+", "Cobalt Ale changed the wrong weapon stat");
+    assert(Number(average(get("results-list").lastElementChild)) > 6, "Cobalt Ale did not improve Hjulda's damage");
+    selectUnit("clanshields");
+    assert(get("cobalt-ale-row").hidden && get("weapon-attacks").textContent === "10", "Cobalt Ale affected another unit");
+    selectUnit("hjulda");
+    assert(get("cobalt-ale").checked && get("weapon-attacks").textContent === "8", "Cobalt Ale setting was not retained for Hjulda");
+    get("cobalt-ale").click();
+    assert(get("weapon-attacks").textContent === "6", "Cobalt Ale did not turn off");
   });
   test("Hjulda and Clanshields have independent grudges", () => {
     assert(get("grudged-row").querySelector("strong").textContent === "Grudge", "Wrong grudge label");
@@ -114,24 +126,33 @@ document.getElementById("app").addEventListener("load", event => {
   test("Gholems have their own model count and no grudged option", () => {
     selectUnit("gholems");
     assert(get("attack-field").hidden, "Attack type should be hidden for Gholems");
-    assert(get("unit-conditions").hidden, "Unit conditions should be hidden for Gholems");
+    assert(!get("unit-conditions").hidden && !get("rune-row").hidden, "Rune option missing for Gholems");
     assert(get("model-count").value === "3", "Wrong Gholem count");
     assert(get("grudged-row").hidden, "Wrong Gholem conditions");
     assert(get("weapon-rend").textContent === "2", "Wrong Gholem rend");
     assert(get("weapon-ability").textContent === "-", "Gholems should not have a listed ability");
   });
-  test("Cannon shooting hides melee rules, and leaving it restores melee", () => {
+  test("Rune is shared across Drakkblud melee and shooting", () => {
     selectUnit("cannon");
     assert(!get("attack-field").hidden, "Attack type should be visible for the cannon");
     assert(!get("rune-row").hidden, "Rune option missing");
-    assert(get("rune-row").querySelector("strong").textContent === "Run of Burning" && get("rune-row").querySelector("small").textContent === "+1 to Hit", "Wrong rune wording");
+    assert(get("rune-row").querySelector("strong").textContent === "Rune of Burning" && get("rune-row").querySelector("small").textContent === "+1 to Hit", "Wrong rune wording");
     get("rune").click();
     assert(get("weapon-hit").textContent === "4+ (+1)", "Rune bonus not shown");
+    selectUnit("hjulda");
+    assert(!get("rune-row").hidden && get("rune").checked && get("weapon-hit").textContent === "3+ (+1)", "Rune was not shared with Hjulda");
+    selectUnit("clanshields");
+    assert(!get("rune-row").hidden && get("rune").checked && get("weapon-hit").textContent === "3+ (+1)", "Rune was not shared with Clanshields");
+    selectUnit("gholems");
+    assert(!get("rune-row").hidden && get("rune").checked && get("weapon-hit").textContent === "4+ (+1)", "Rune was not shared with Gholems");
+    selectUnit("cannon");
     const shooting = doc.querySelector('input[name="attack"][value="shooting"]');
     shooting.click();
-    assert(get("rune-row").hidden && get("unit-conditions").hidden, "Melee rules visible in shooting");
-    assert(get("weapon-damage").textContent === "D3+2" && get("weapon-hit").textContent === "4+", "Wrong shooting profile");
-    assert(average(get("results-list").firstElementChild) === "0.83", "Wrong shooting damage");
+    assert(!get("rune-row").hidden && !get("unit-conditions").hidden, "Rune option hidden for shooting");
+    assert(get("weapon-damage").textContent === "D3+2" && get("weapon-hit").textContent === "4+ (+1)", "Rune did not improve shooting hits");
+    assert(Number(average(get("results-list").firstElementChild)) > 0.83, "Rune did not improve shooting damage");
+    get("rune").click();
+    assert(get("weapon-hit").textContent === "4+" && average(get("results-list").firstElementChild) === "0.83", "Rune did not turn off");
     selectUnit("hjulda");
     assert(get("attack-field").hidden && shooting.disabled && doc.querySelector('input[name="attack"][value="melee"]').checked, "Did not hide shooting and return to melee");
   });

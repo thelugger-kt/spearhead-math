@@ -2,11 +2,12 @@
 
 const SpearheadCalculator = (() => {
   const profiles = {
-    hjulda: { name: "Hjulda Drakkblud", melee: { attacks: 6, hit: 3, wound: 3, rend: 2, damage: 2, directSix: true } },
-    clanshields: { name: "Clanshields", maxModels: 5, melee: { attacks: 2, hit: 3, wound: 4, rend: 0, damage: 1, ability: "Anti-Infantry (+1 Rend)" } },
-    gholems: { name: "Gholems of Gazul", maxModels: 3, melee: { attacks: 3, hit: 4, wound: 2, rend: 2, damage: 3 } },
+    hjulda: { name: "Hjulda Drakkblud", drakkblud: true, melee: { attacks: 6, hit: 3, wound: 3, rend: 2, damage: 2, directSix: true } },
+    clanshields: { name: "Clanshields", drakkblud: true, maxModels: 5, melee: { attacks: 2, hit: 3, wound: 4, rend: 0, damage: 1, ability: "Anti-Infantry (+1 Rend)" } },
+    gholems: { name: "Gholems of Gazul", drakkblud: true, maxModels: 3, melee: { attacks: 3, hit: 4, wound: 2, rend: 2, damage: 3 } },
     cannon: {
       name: "Oathkeeper Cannon",
+      drakkblud: true,
       melee: { attacks: 3, hit: 4, wound: 4, rend: 0, damage: 1 },
       shooting: { attacks: 3, hit: 4, wound: 2, rend: 2, damage: 4, damageLabel: "D3+2", damageRolls: [3, 4, 5] }
     },
@@ -127,7 +128,7 @@ const SpearheadCalculator = (() => {
     return total / 0.2;
   }
 
-  function calculate({ unit, attack, models = 1, grudged = false, rune = false, charged = false, stab = false, natural = false, ladz = false, hawk = false, lightning = false, plan = false, talon = false, ward = null }) {
+  function calculate({ unit, attack, models = 1, grudged = false, rune = false, cobaltAle = false, charged = false, stab = false, natural = false, ladz = false, hawk = false, lightning = false, plan = false, talon = false, ward = null }) {
     const unitProfile = profiles[unit];
     if (!unitProfile || !Object.hasOwn(unitProfile, attack) || (attack !== "melee" && attack !== "shooting")) {
       throw new Error("Invalid unit or attack type.");
@@ -143,11 +144,11 @@ const SpearheadCalculator = (() => {
     const attackProfiles = Array.isArray(unitProfile[attack]) ? unitProfile[attack] : [unitProfile[attack]];
     const melee = attack === "melee";
     const reroll = melee && (unit === "hjulda" || unit === "clanshields") && grudged;
-    const hitBonus = (melee && ((unit === "cannon" && rune) || (unit === "stabbas" && stab)) ? 1 : 0) + (unitProfile.hawk && hawk ? 1 : 0) + (unitProfile.plan && plan ? 1 : 0);
+    const hitBonus = (unitProfile.drakkblud && rune ? 1 : 0) + (melee && unit === "stabbas" && stab ? 1 : 0) + (unitProfile.hawk && hawk ? 1 : 0) + (unitProfile.plan && plan ? 1 : 0);
     const attackBonus = melee ? (unitProfile.naturalDisaster && natural ? 1 : 0) + (unitProfile.getStuckIn && ladz ? 1 : 0) : 0;
     const weapons = attackProfiles.map(profile => ({
       profile,
-      attacks: (profile.attacks + attackBonus) * (profile.singleModel ? 1 : profile.otherModels ? models - 1 : models),
+      attacks: (profile.attacks + attackBonus + (melee && unit === "hjulda" && cobaltAle ? 2 : 0)) * (profile.singleModel ? 1 : profile.otherModels ? models - 1 : models),
       damage: profile.damage + (melee && charged && profile.chargeDamage ? profile.chargeDamage : 0) + (melee && unitProfile.lightning && lightning ? 1 : 0),
       directSix: Boolean(profile.directSix || (melee && profile.talon && talon)),
       hitBonus

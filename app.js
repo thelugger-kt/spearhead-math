@@ -21,6 +21,7 @@ let wardValue = 6;
 const conditions = {
   grudged: document.getElementById("grudged"),
   rune: document.getElementById("rune"),
+  cobaltAle: document.getElementById("cobalt-ale"),
   charged: document.getElementById("charged"),
   stab: document.getElementById("stab"),
   natural: document.getElementById("natural"),
@@ -33,7 +34,6 @@ const conditions = {
 
 function render() {
   const unit = unitInput.value;
-  const isCannon = unit === "cannon";
   const unitProfile = SpearheadCalculator.profiles[unit];
   const hasShooting = Object.hasOwn(unitProfile, "shooting");
   shootingInput.disabled = !hasShooting;
@@ -57,9 +57,10 @@ function render() {
     document.getElementById("decrease-models").disabled = models <= 1;
     document.getElementById("increase-models").disabled = models >= unitProfile.maxModels;
   }
-  document.getElementById("unit-conditions").hidden = !unitProfile.hawk && !unitProfile.plan && (!isMelee || (unit !== "hjulda" && unit !== "clanshields" && unit !== "bloodKnights" && unit !== "stabbas" && !isCannon && !unitProfile.naturalDisaster));
+  document.getElementById("unit-conditions").hidden = !unitProfile.drakkblud && !unitProfile.hawk && !unitProfile.plan && (!isMelee || (unit !== "hjulda" && unit !== "clanshields" && unit !== "bloodKnights" && unit !== "stabbas" && !unitProfile.naturalDisaster));
   document.getElementById("grudged-row").hidden = !isMelee || (unit !== "hjulda" && unit !== "clanshields");
-  document.getElementById("rune-row").hidden = !isMelee || !isCannon;
+  document.getElementById("rune-row").hidden = !unitProfile.drakkblud;
+  document.getElementById("cobalt-ale-row").hidden = unit !== "hjulda";
   document.getElementById("charged-row").hidden = !isMelee || unit !== "bloodKnights";
   document.getElementById("stab-row").hidden = !isMelee || unit !== "stabbas";
   document.getElementById("natural-row").hidden = !isMelee || !unitProfile.naturalDisaster;
