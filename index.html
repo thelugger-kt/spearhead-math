@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#141718">
+  <meta name="description" content="Calculate average Damage for Spearhead units.">
+  <title>Spearhead Damage Calculator</title>
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="calculator.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <main class="app">
+    <div class="panel">
+      <select id="spearhead" aria-label="Spearhead">
+        <optgroup label="Grand Alliance: Order">
+          <option value="clanguard">Drakkblud's Clanguard</option>
+          <option value="yndrasta">Yndrasta's Spearhead</option>
+          <option value="vigilant">Vigilant Brotherhood</option>
+        </optgroup>
+        <optgroup label="Grand Alliance: Death">
+          <option value="bloodcrave">Bloodcrave Hunt</option>
+        </optgroup>
+        <optgroup label="Grand Alliance: Destruction">
+          <option value="madmob">Bad Mood Madmob</option>
+          <option value="ironjawz">Ironjawz Bigmob</option>
+        </optgroup>
+      </select>
+      <select id="unit" aria-label="Unit">
+        <option value="hjulda">Hjulda Drakkblud</option>
+        <option value="clanshields">Clanshields</option>
+        <option value="gholems">Gholems of Gazul</option>
+        <option value="cannon">Oathkeeper Cannon</option>
+      </select>
+
+      <fieldset id="attack-field" class="attack-field" hidden>
+        <legend class="field-label">ATTACK TYPE</legend>
+        <div class="segmented">
+          <label><input type="radio" name="attack" value="melee" checked><span>Melee</span></label>
+          <label><input type="radio" name="attack" value="shooting"><span>Shooting</span></label>
+        </div>
+      </fieldset>
+
+      <div id="models-control" class="models-control" hidden>
+        <strong class="models-label">Models Alive</strong>
+        <div class="stepper">
+          <button id="decrease-models" type="button" aria-label="Remove one model">−</button>
+          <output id="model-count" aria-live="polite"></output>
+          <button id="increase-models" type="button" aria-label="Add one model">+</button>
+        </div>
+      </div>
+      <div id="unit-conditions" class="unit-conditions" hidden>
+        <label class="toggle-row" id="grudged-row">
+          <span><strong>Grudge</strong><small>Re-Roll Hits of 1</small></span>
+          <input id="grudged" type="checkbox" role="switch">
+        </label>
+        <label class="toggle-row" id="rune-row">
+          <span><strong>Run of Burning</strong><small>+1 to Hit</small></span>
+          <input id="rune" type="checkbox" role="switch">
+        </label>
+        <label class="toggle-row" id="charged-row">
+          <span><strong>Charged</strong><small>+1 Damage to the first weapon</small></span>
+          <input id="charged" type="checkbox" role="switch">
+        </label>
+        <label class="toggle-row" id="stab-row">
+          <span><strong>Stab 'Em Good!</strong><small>+1 to Hit</small></span>
+          <input id="stab" type="checkbox" role="switch">
+        </label>
+        <label class="toggle-row" id="natural-row">
+          <span><strong>Natural Disaster</strong><small>+1 Attack per model</small></span>
+          <input id="natural" type="checkbox" role="switch">
+        </label>
+        <label class="toggle-row" id="ladz-row">
+          <span><strong>Get Stuck In Ladz!</strong><small>+1 Attack per model</small></span>
+          <input id="ladz" type="checkbox" role="switch">
+        </label>
+        <label class="toggle-row" id="hawk-row">
+          <span><strong>Hawk of the Celestial Skies</strong><small>+1 to Hit</small></span>
+          <input id="hawk" type="checkbox" role="switch">
+        </label>
+        <label class="toggle-row" id="lightning-row">
+          <span><strong>Lightning Strikes</strong><small>+1 Damage</small></span>
+          <input id="lightning" type="checkbox" role="switch">
+        </label>
+        <label class="toggle-row" id="plan-row">
+          <span><strong>Plan the Attack</strong><small>+1 to Hit</small></span>
+          <input id="plan" type="checkbox" role="switch">
+        </label>
+        <label class="toggle-row" id="talon-row">
+          <span><strong>Morrda's Talon</strong><small>Crit (Mortal) on the first weapon</small></span>
+          <input id="talon" type="checkbox" role="switch">
+        </label>
+      </div>
+      <div id="profile" class="profile" tabindex="0" role="region" aria-label="Weapon profile, scroll horizontally for more columns">
+        <table class="weapon-table" aria-label="Weapon profile">
+          <thead>
+            <tr><th scope="col">Attacks</th><th scope="col">Hit</th><th scope="col">Wound</th><th scope="col">Rend</th><th scope="col">Damage</th><th scope="col">Ability</th></tr>
+          </thead>
+          <tbody id="weapon-rows">
+            <tr><td id="weapon-attacks"></td><td id="weapon-hit"></td><td id="weapon-wound"></td><td id="weapon-rend"></td><td id="weapon-damage"></td><td id="weapon-ability"></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="ward-control">
+        <label class="models-label" for="ward-enabled">Ward</label>
+        <div class="ward-controls">
+          <input class="ward-toggle" id="ward-enabled" type="checkbox" role="switch">
+          <div class="stepper">
+            <button id="decrease-ward" type="button" aria-label="Decrease Ward target">−</button>
+            <output id="ward-value" aria-live="polite"></output>
+            <button id="increase-ward" type="button" aria-label="Increase Ward target">+</button>
+          </div>
+        </div>
+      </div>
+      <div class="outcomes" role="table" aria-label="Damage outcomes">
+        <div class="outcome-grid outcome-header" role="row">
+          <span role="columnheader">Save</span>
+          <span role="columnheader">Low</span>
+          <span role="columnheader">Avg</span>
+          <span role="columnheader">High</span>
+        </div>
+        <div id="results-list" class="results-list" role="rowgroup" aria-live="polite"></div>
+      </div>
+    </div>
+  </main>
+</body>
+</html>
